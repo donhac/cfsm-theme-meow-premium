@@ -64,28 +64,6 @@
           </button>
         </div>
 
-        <!-- Theme Style Switcher: Meow Light <-> Premium Black-Gold -->
-        <div class="style-switcher" role="group" :aria-label="isEn ? 'Theme Style' : '主题风格'">
-          <button
-            type="button"
-            class="style-btn"
-            :class="{ active: state.style === 'meow' }"
-            @click="setStyle('meow')"
-          >
-            <i class="swatch swatch-meow"></i>
-            <span>Meow</span>
-          </button>
-          <button
-            type="button"
-            class="style-btn"
-            :class="{ active: state.style === 'premium' }"
-            @click="setStyle('premium')"
-          >
-            <i class="swatch swatch-premium"></i>
-            <span>{{ isEn ? 'Gold' : '黑金' }}</span>
-          </button>
-        </div>
-
         <!-- Speed unit toggle -->
         <button
           type="button"
@@ -106,22 +84,6 @@
           {{ isEn ? '中' : 'EN' }}
         </button>
 
-        <!-- Save site default theme_options (logged-in admin only) -->
-        <button
-          v-if="isLoggedIn"
-          type="button"
-          class="icon-btn save-btn"
-          :disabled="state.savingOptions"
-          :title="isEn ? 'Save current style as site default' : '将当前外观设为全站默认'"
-          @click="saveAsSiteDefault"
-        >
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-            <polyline points="17 21 17 13 7 13 7 21" />
-            <polyline points="7 3 7 8 15 8" />
-          </svg>
-        </button>
-
         <!-- Admin entry strictly pointing to /admin#/admin -->
         <a
           href="/admin#/admin"
@@ -135,8 +97,6 @@
         </a>
       </nav>
     </div>
-
-    <div v-if="state.saveNotice" class="toast-notice">{{ state.saveNotice }}</div>
   </header>
 </template>
 
@@ -153,12 +113,9 @@ const props = defineProps({
 const {
   state,
   isEn,
-  isLoggedIn,
-  setStyle,
   setViewMode,
   toggleSpeedUnit,
-  toggleLang,
-  saveAsSiteDefault
+  toggleLang
 } = useSiteStore()
 
 const siteTitle = computed(() => state.config?.site_title || 'Server Monitor')

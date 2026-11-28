@@ -1,5 +1,10 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const variant = process.env.THEME_VARIANT === 'premium' ? 'premium' : 'meow'
 
 function injectStaticEnvPlugin() {
   return {
@@ -9,6 +14,9 @@ function injectStaticEnvPlugin() {
       const title = (process.env.TITLE || '').trim()
       const bg = (process.env.BACKGROUND_IMAGE || '').trim()
       let out = html
+      // Set root theme class immediately to avoid flash of unstyled background
+      const rootClass = variant === 'premium' ? 'theme-premium dark' : 'theme-meow'
+      out = out.replace('<html lang="zh-CN">', `<html lang="zh-CN" class="${rootClass}">`)
       if (apiBase) {
         out = out.replace(
           '</head>',
@@ -31,9 +39,23 @@ function injectStaticEnvPlugin() {
 
 export default defineConfig({
   base: './',
+  define: {
+    __THEME_VARIANT__: JSON.stringify(variant)
+  },
+  resolve: {
+    alias: {
+      '@theme-css': path.resolve(__dirname, `src/styles/${variant}.css`),
+      '@theme-dashboard': path.resolve(
+        __dirname,
+        variant === 'premium'
+          ? 'src/components/PremiumDashboard.vue'
+          : 'src/components/MeowDashboard.vue'
+      )
+    }
+  },
   plugins: [vue(), injectStaticEnvPlugin()],
   build: {
-    outDir: 'dist',
+    outDir: `dist/${variant}`,
     assetsDir: 'assets',
     emptyOutDir: true,
     sourcemap: false,

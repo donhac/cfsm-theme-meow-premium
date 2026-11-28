@@ -19,58 +19,32 @@
       </div>
     </div>
 
-    <!-- Active Theme View -->
-    <template v-else>
-      <PremiumDashboard
-        v-if="state.style === 'premium'"
-        :servers="servers"
-        :filtered-servers="filteredServers"
-        :stats="computedStats"
-        :sys-config="sysConfig"
-        :site-config="state.config || {}"
-        :region-list="regionList"
-        :groups="groups"
-        :view-mode="state.viewMode"
-        :speed-unit="state.speedUnit"
-        :is-en="isEn"
-        v-model:search-query="searchQuery"
-        v-model:status-filter="statusFilter"
-        v-model:selected-region="selectedRegion"
-        v-model:selected-group="selectedGroup"
-        v-model:sort-by="sortBy"
-        :speed-history-in="speedHistoryIn"
-        :speed-history-out="speedHistoryOut"
-        :peak-in="peakIn"
-        :peak-out="peakOut"
-        :server-trails="serverTrails"
-        @open-server="openServer"
-      />
-
-      <MeowDashboard
-        v-else
-        :servers="servers"
-        :filtered-servers="filteredServers"
-        :stats="computedStats"
-        :sys-config="sysConfig"
-        :site-config="state.config || {}"
-        :region-list="regionList"
-        :groups="groups"
-        :view-mode="state.viewMode"
-        :speed-unit="state.speedUnit"
-        :is-en="isEn"
-        v-model:search-query="searchQuery"
-        v-model:status-filter="statusFilter"
-        v-model:selected-region="selectedRegion"
-        v-model:selected-group="selectedGroup"
-        v-model:sort-by="sortBy"
-        :speed-history-in="speedHistoryIn"
-        :speed-history-out="speedHistoryOut"
-        :conn-history="connHistory"
-        :peak-in="peakIn"
-        :peak-out="peakOut"
-        @open-server="openServer"
-      />
-    </template>
+    <!-- Standalone Theme View (selected at build time per branch) -->
+    <ThemeDashboard
+      v-else
+      :servers="servers"
+      :filtered-servers="filteredServers"
+      :stats="computedStats"
+      :sys-config="sysConfig"
+      :site-config="state.config || {}"
+      :region-list="regionList"
+      :groups="groups"
+      :view-mode="state.viewMode"
+      :speed-unit="state.speedUnit"
+      :is-en="isEn"
+      v-model:search-query="searchQuery"
+      v-model:status-filter="statusFilter"
+      v-model:selected-region="selectedRegion"
+      v-model:selected-group="selectedGroup"
+      v-model:sort-by="sortBy"
+      :speed-history-in="speedHistoryIn"
+      :speed-history-out="speedHistoryOut"
+      :conn-history="connHistory"
+      :peak-in="peakIn"
+      :peak-out="peakOut"
+      :server-trails="serverTrails"
+      @open-server="openServer"
+    />
 
     <!-- WS Timeout Prompt Modal (strictly honors frontend_ws_timeout_minutes) -->
     <div v-if="wsTimedOut" class="modal-backdrop">
@@ -109,8 +83,7 @@ import {
   getAveragePing,
   getExpireInfo
 } from '../utils/format'
-import MeowDashboard from '../components/MeowDashboard.vue'
-import PremiumDashboard from '../components/PremiumDashboard.vue'
+import ThemeDashboard from '@theme-dashboard'
 
 const emit = defineEmits(['ws-status'])
 const router = useRouter()

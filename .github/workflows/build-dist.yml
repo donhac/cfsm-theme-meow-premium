@@ -1,4 +1,4 @@
-name: Build and Publish Theme to dist
+name: Build and Publish Standalone Themes
 
 on:
   push:
@@ -10,11 +10,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-dist
+  group: publish-themes
   cancel-in-progress: false
 
 jobs:
-  build-dist:
+  build-themes:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -31,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build theme bundle
+      - name: Build Meow Light & Premium Black-Gold bundles
         env:
           API_BASE: ${{ secrets.API_BASE }}
           TITLE: ${{ secrets.TITLE }}
@@ -40,28 +40,41 @@ jobs:
           CSP_STATIC: ${{ secrets.CSP_STATIC }}
         run: npm run build
 
-      - name: Append commit to dist branch
+      - name: Append commits to dist-meow and dist-premium branches
         run: |
           COMMIT_MSG=$(git log -1 --pretty=%B)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          WORKTREE_DIR=$(mktemp -d)
-          if git ls-remote --exit-code --heads origin dist >/dev/null 2>&1; then
-            git fetch origin dist:dist
-            git worktree add "$WORKTREE_DIR" dist
-          else
-            git worktree add --orphan -b dist "$WORKTREE_DIR"
-          fi
+          publish_variant() {
+            local VARIANT="$1"
+            local BRANCH="dist-${VARIANT}"
+            local SRC_DIR="dist/${VARIANT}"
+            local WORKTREE_DIR
+            WORKTREE_DIR=$(mktemp -d)
 
-          find "$WORKTREE_DIR" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
-          cp -r dist/index.html dist/assets "$WORKTREE_DIR"/
+            if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+              git fetch origin "$BRANCH:$BRANCH"
+              git worktree add "$WORKTREE_DIR" "$BRANCH"
+            else
+              git worktree add --orphan -b "$BRANCH" "$WORKTREE_DIR"
+            fi
 
-          cd "$WORKTREE_DIR"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No changes in built assets."
-          else
-            git commit -m "$COMMIT_MSG"
-            git push origin dist
-          fi
+            find "$WORKTREE_DIR" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+            cp -r "$SRC_DIR/index.html" "$SRC_DIR/assets" "$WORKTREE_DIR"/
+
+            (
+              cd "$WORKTREE_DIR"
+              git add -A
+              if git diff --cached --quiet; then
+                echo "No changes in $BRANCH."
+              else
+                git commit -m "$COMMIT_MSG"
+                git push origin "$BRANCH"
+              fi
+            )
+            git worktree remove --force "$WORKTREE_DIR" || rm -rf "$WORKTREE_DIR"
+          }
+
+          publish_variant meow
+          publish_variant premium
